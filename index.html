@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro Contínuo — Operacional</title>
+  <style>
+    :root {
+      --bg-main: #0c0f0d;
+      --bg-panel: #141916;
+      --bg-card: #1b221d;
+      --bg-input: #101411;
+      --border: #2b352e;
+      --border-focus: #6e8b56;
+      --text-main: #eef2ed;
+      --text-muted: #9aa69d;
+      --accent-olive: #5b7843;
+      --accent-olive-hover: #6c8e50;
+      --accent-sand: #c5a869;
+      --danger: #b84a39;
+      --danger-hover: #cf5643;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-sand);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-olive);
+      border-color: #769858;
+      color: #f6f9f4;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-olive-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-sand);
+      color: var(--accent-sand);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: #5a2820;
+      color: #f08a7a;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .toast {
+      background: #1b2a1c;
+      border: 1px solid #4d7348;
+      color: #d9f0d5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-sand);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .option-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .option-chip input {
+      accent-color: var(--accent-olive-hover);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .radio-pill input {
+      accent-color: var(--accent-sand);
+      width: 16px;
+      height: 16px;
+    }
+
+    .conditional-box {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid #3c4a3f;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .conditional-box.active {
+      display: block;
+    }
+
+    .audio-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rec-status {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .rec-status.recording {
+      color: #ff8470;
+      font-weight: 700;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 8px;
+      display: none;
+    }
+
+    audio.visible {
+      display: block;
+    }
+
+    .submit-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .submit-row .btn-primary {
+      flex: 1;
+      min-width: 200px;
+      padding: 13px 18px;
+      font-size: 15px;
+    }
+
+    #viewSection {
+      display: none;
+    }
+
+    #viewSection.visible {
+      display: block;
+    }
+
+    .auth-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .auth-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auth-row input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .error-msg {
+      color: #f08a7a;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .rec-balance-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .rec-balance-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rec-balance-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-sand);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .period-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .period-tab {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .period-tab.active {
+      background: var(--accent-olive);
+      border-color: #769858;
+      color: #f6f9f4;
+    }
+
+    .balance-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .balance-stat {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+
+    .balance-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .balance-stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .balance-stat-sub {
+      font-size: 11.5px;
+      color: var(--accent-sand);
+      margin-top: 2px;
+    }
+
+    .rec-breakdown-list {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .rec-breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .rec-breakdown-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .records-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .records-toolbar input,
+    .records-toolbar select {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .record-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .record-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .record-meta {
+      font-size: 12px;
+      color: var(--accent-sand);
+    }
+
+    .record-line {
+      font-size: 13.5px;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .record-line span.label-muted {
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="brand-tag">Registro Contínuo • Multi-Dia</div>
+        <div class="brand-title">Cadastro Operacional</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-secondary" id="shareLinkBtn">Compartilhar link</button>
+        <button type="button" class="btn-secondary" id="toggleViewBtn">Ver cadastros</button>
+      </div>
+    </header>
+
+    <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+    <section class="panel" id="formSection">
+      <div class="section-title">Novo Cadastro / Recrutamento</div>
+
+      <form id="cadastroForm">
+        <div class="field-group">
+          <label class="field-label" for="nomeInput">Nome / Identificação do Recruta</label>
+          <input type="text" id="nomeInput" placeholder="Digite o nome ou identificação" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qraRecrutadorInput">QRA / Nome de quem fez o recrutamento</label>
+          <input type="text" id="qraRecrutadorInput" placeholder="Digite o QRA ou nome do recrutador" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="idadeInput">Idade</label>
+          <input type="number" id="idadeInput" min="1" max="120" placeholder="Digite a idade" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Qual organização já participou?</label>
+          <div class="options-grid" id="orgParticipouGroup">
+            <label class="option-chip"><input type="checkbox" name="orgParticipou" value="Verde" /> Verde</label>
+            <label class="option-chip"><input type="checkbox" name="orgParticipou" value="Roxo" /> Roxo</label>
+            <label class="option-chip"><input type="checkbox" name="orgParticipou" value="Polícia Federal" /> Polícia Federal</label>
+            <label class="option-chip"><input type="checkbox" name="orgParticipou" value="Hospital" /> Hospital</label>
+            <label class="option-chip"><input type="checkbox" name="orgParticipou" value="EB" /> EB</label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Máfias</label>
+          <div class="options-grid" id="mafiasGroup">
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Bishoop" /> Bishoop</label>
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Máfia Bishoop" /> Máfia Bishoop</label>
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Máfia Kamikaze" /> Máfia Kamikaze</label>
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Máfia Peaky Blinders" /> Máfia Peaky Blinders</label>
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Máfia Guerra" /> Máfia Guerra</label>
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Máfia Soberanos" /> Máfia Soberanos</label>
+            <label class="option-chip"><input type="checkbox" name="mafias" value="Máfia B13" /> Máfia B13</label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">É casado?</label>
+          <div class="radio-row">
+            <label class="radio-pill"><input type="radio" name="casado" value="Não" checked /> Não</label>
+            <label class="radio-pill"><input type="radio" name="casado" value="Sim" /> Sim</label>
+          </div>
+
+          <div class="conditional-box" id="spouseBox">
+            <label class="field-label" for="mulherOrgSelect">A sua mulher é de qual organização?</label>
+            <select id="mulherOrgSelect">
+              <option value="">Selecione uma opção...</option>
+              <optgroup label="Organizações">
+                <option value="Verde">Verde</option>
+                <option value="Roxo">Roxo</option>
+                <option value="Polícia Federal">Polícia Federal</option>
+                <option value="Hospital">Hospital</option>
+                <option value="EB">EB</option>
+              </optgroup>
+              <optgroup label="Máfias">
+                <option value="Bishoop">Bishoop</option>
+                <option value="Máfia Bishoop">Máfia Bishoop</option>
+                <option value="Máfia Kamikaze">Máfia Kamikaze</option>
+                <option value="Máfia Peaky Blinders">Máfia Peaky Blinders</option>
+                <option value="Máfia Guerra">Máfia Guerra</option>
+                <option value="Máfia Soberanos">Máfia Soberanos</option>
+                <option value="Máfia B13">Máfia B13</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Legalidade da pessoa</label>
+          <div class="radio-row">
+            <label class="radio-pill"><input type="radio" name="legalidade" value="Legal" checked /> Legal</label>
+            <label class="radio-pill"><input type="radio" name="legalidade" value="Ilegal" /> Ilegal</label>
+          </div>
+          <div class="sub-block">
+            <label class="field-label" for="legalidadeDetalhesInput">Observação / Histórico de legalidade</label>
+            <input type="text" id="legalidadeDetalhesInput" placeholder="Ex.: limpa, ficha suja, pendente, observações..." />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Sabe de Código K?</label>
+          <div class="radio-row">
+            <label class="radio-pill"><input type="radio" name="sabeCodigoK" value="Não" checked /> Não</label>
+            <label class="radio-pill"><input type="radio" name="sabeCodigoK" value="Sim" /> Sim</label>
+          </div>
+
+          <div class="conditional-box" id="codigoKBox">
+            <div class="field-group">
+              <label class="field-label" for="qualCodigoKInput">1. Qual é esse Código K?</label>
+              <input type="text" id="qualCodigoKInput" placeholder="Descreva qual é o Código K" />
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="descumprimentoKInput">2. Descumprimento de qual regra / o que envolve?</label>
+              <input type="text" id="descumprimentoKInput" placeholder="Informe qual regra foi descumprida ou como se aplica" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Sabe / tem relação com Código da BRP?</label>
+          <div class="radio-row">
+            <label class="radio-pill"><input type="radio" name="sabeBrp" value="Não" checked /> Não</label>
+            <label class="radio-pill"><input type="radio" name="sabeBrp" value="Sim" /> Sim</label>
+          </div>
+
+          <div class="conditional-box" id="brpBox">
+            <div class="field-group">
+              <label class="field-label" for="qualBrpInput">1. Qual é esse código da BRP?</label>
+              <input type="text" id="qualBrpInput" placeholder="Informe o código ou detalhe da BRP" />
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="quebraRegraBrpInput">2. Quebra de qual regra da BRP?</label>
+              <input type="text" id="quebraRegraBrpInput" placeholder="Informe qual regra da BRP foi quebrada" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="planosIbInput">Quais os planos dele? (Por que procurou o IB?)</label>
+          <textarea id="planosIbInput" placeholder="Descreva os planos da pessoa e o motivo de ter procurado o IB..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Gravar áudio para ouvir a voz</label>
+          <div class="audio-box">
+            <div class="audio-controls">
+              <button type="button" class="btn-primary" id="recordBtn">Gravar áudio</button>
+              <button type="button" class="btn-secondary" id="stopBtn" disabled>Parar</button>
+              <button type="button" class="btn-danger" id="clearAudioBtn" style="display:none;">Descartar áudio</button>
+              <span class="rec-status" id="recStatus">Nenhum áudio gravado.</span>
+            </div>
+            <audio id="previewAudio" controls></audio>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn-primary">Salvar recrutamento</button>
+          <button type="button" class="btn-secondary" id="resetFormBtn">Limpar campos</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="viewSection">
+      <div class="section-title">Cadastros Salvos / RECs (Acesso Restrito)</div>
+
+      <div class="auth-box" id="authBox">
+        <label class="field-label" for="senhaInput">Digite a senha para ver os RECs</label>
+        <div class="auth-row">
+          <input type="password" id="senhaInput" inputmode="numeric" placeholder="Digite a senha" />
+          <button type="button" class="btn-primary" id="unlockBtn">Entrar</button>
+        </div>
+        <div class="error-msg" id="senhaError">Senha incorreta. Tente novamente.</div>
+      </div>
+
+      <div id="recordsArea" style="display:none;">
+        <div class="rec-balance-panel" id="recBalancePanel">
+          <div class="rec-balance-header">
+            <div class="rec-balance-title">Balanço de RECs (Recrutamentos)</div>
+            <div class="period-tabs" role="tablist" aria-label="Período do balanço de RECs">
+              <button type="button" class="period-tab active" data-period="1d">1 Dia</button>
+              <button type="button" class="period-tab" data-period="15d">15 Dias</button>
+              <button type="button" class="period-tab" data-period="30d">30 Dias</button>
+              <button type="button" class="period-tab" data-period="1a">1 Ano</button>
+            </div>
+          </div>
+
+          <div class="balance-cards">
+            <div class="balance-stat">
+              <div class="balance-stat-label">RECs no período selecionado</div>
+              <div class="balance-stat-value" id="recPeriodCount">0</div>
+              <div class="balance-stat-sub" id="recPeriodLabel">Último 1 dia (hoje)</div>
+            </div>
+            <div class="balance-stat">
+              <div class="balance-stat-label">Visão rápida (1d / 15d / 30d / 1a)</div>
+              <div class="balance-stat-value" id="recOverviewText" style="font-size:15px;">0 / 0 / 0 / 0</div>
+              <div class="balance-stat-sub">Total de recrutamentos por faixa</div>
+            </div>
+            <div class="balance-stat">
+              <div class="balance-stat-label">Total geral salvo</div>
+              <div class="balance-stat-value" id="recTotalAllCount">0</div>
+              <div class="balance-stat-sub">Todos os RECs registrados</div>
+            </div>
+          </div>
+
+          <div class="rec-breakdown-list" id="recBreakdownList"></div>
+        </div>
+
+        <div class="records-toolbar">
+          <input type="text" id="searchInput" placeholder="Buscar por nome, QRA recrutador, idade, código, planos..." />
+          <input type="date" id="dateFilterInput" />
+          <button type="button" class="btn-secondary" id="clearFilterBtn">Limpar filtro</button>
+          <button type="button" class="btn-secondary" id="lockBtn">Bloquear</button>
+        </div>
+        <div id="recordsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SENHA_CORRETA = "1111";
+    const STORAGE_KEY = "cadastro_continuo_registros_v4";
+    const DB_NAME = "CadastroContinuoAudioDB";
+    const STORE_NAME = "audios";
+
+    let records = [];
+    let isUnlocked = false;
+    let activeRecPeriod = "1d";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let currentAudioBlob = null;
+    let currentPreviewUrl = null;
+
+    const toastBox = document.getElementById("toastBox");
+    const shareLinkBtn = document.getElementById("shareLinkBtn");
+    const toggleViewBtn = document.getElementById("toggleViewBtn");
+    const formSection = document.getElementById("formSection");
+    const viewSection = document.getElementById("viewSection");
+    const cadastroForm = document.getElementById("cadastroForm");
+    const nomeInput = document.getElementById("nomeInput");
+    const qraRecrutadorInput = document.getElementById("qraRecrutadorInput");
+    const idadeInput = document.getElementById("idadeInput");
+    const spouseBox = document.getElementById("spouseBox");
+    const mulherOrgSelect = document.getElementById("mulherOrgSelect");
+    const legalidadeDetalhesInput = document.getElementById("legalidadeDetalhesInput");
+    const codigoKBox = document.getElementById("codigoKBox");
+    const qualCodigoKInput = document.getElementById("qualCodigoKInput");
+    const descumprimentoKInput = document.getElementById("descumprimentoKInput");
+    const brpBox = document.getElementById("brpBox");
+    const qualBrpInput = document.getElementById("qualBrpInput");
+    const quebraRegraBrpInput = document.getElementById("quebraRegraBrpInput");
+    const planosIbInput = document.getElementById("planosIbInput");
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const clearAudioBtn = document.getElementById("clearAudioBtn");
+    const recStatus = document.getElementById("recStatus");
+    const previewAudio = document.getElementById("previewAudio");
+    const resetFormBtn = document.getElementById("resetFormBtn");
+
+    const authBox = document.getElementById("authBox");
+    const senhaInput = document.getElementById("senhaInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const senhaError = document.getElementById("senhaError");
+    const recordsArea = document.getElementById("recordsArea");
+    const recPeriodCount = document.getElementById("recPeriodCount");
+    const recPeriodLabel = document.getElementById("recPeriodLabel");
+    const recOverviewText = document.getElementById("recOverviewText");
+    const recTotalAllCount = document.getElementById("recTotalAllCount");
+    const recBreakdownList = document.getElementById("recBreakdownList");
+    const searchInput = document.getElementById("searchInput");
+    const dateFilterInput = document.getElementById("dateFilterInput");
+    const clearFilterBtn = document.getElementById("clearFilterBtn");
+    const lockBtn = document.getElementById("lockBtn");
+    const recordsList = document.getElementById("recordsList");
+
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastBox.classList.remove("show"), 3200);
+    }
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveAudioToDB(audioId, blob) {
+      if (!blob) return null;
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(blob, audioId);
+        tx.oncomplete = () => resolve(audioId);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAudioFromDB(audioId) {
+      if (!audioId) return null;
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(audioId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteAudioFromDB(audioId) {
+      if (!audioId) return;
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(audioId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function getLocalIsoDate(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          records = JSON.parse(raw);
+        } else {
+          const v3 = localStorage.getItem("cadastro_continuo_registros_v3");
+          const v2 = localStorage.getItem("cadastro_continuo_registros_v2");
+          const v1 = localStorage.getItem("cadastro_continuo_registros_v1");
+          records = v3
+            ? JSON.parse(v3)
+            : v2
+            ? JSON.parse(v2)
+            : v1
+            ? JSON.parse(v1)
+            : [];
+        }
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function persistRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function isRecordInPeriod(item, period) {
+      if (!item || !item.date) return false;
+      const parts = String(item.date).split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+      const recDate = new Date(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (recDate.getTime() > today.getTime()) return false;
+
+      if (period === "1d") {
+        return recDate.getTime() === today.getTime();
+      }
+      if (period === "15d") {
+        const start15 = new Date(today);
+        start15.setDate(today.getDate() - 14);
+        return recDate.getTime() >= start15.getTime();
+      }
+      if (period === "30d") {
+        const start30 = new Date(today);
+        start30.setDate(today.getDate() - 29);
+        return recDate.getTime() >= start30.getTime();
+      }
+      if (period === "1a") {
+        const start1y = new Date(today);
+        start1y.setFullYear(today.getFullYear() - 1);
+        return recDate.getTime() >= start1y.getTime();
+      }
+      return true;
+    }
+
+    function renderRecBalance() {
+      if (!isUnlocked) return;
+
+      const c1d = records.filter((r) => isRecordInPeriod(r, "1d")).length;
+      const c15d = records.filter((r) => isRecordInPeriod(r, "15d")).length;
+      const c30d = records.filter((r) => isRecordInPeriod(r, "30d")).length;
+      const c1a = records.filter((r) => isRecordInPeriod(r, "1a")).length;
+
+      const periodRecords = records.filter((r) => isRecordInPeriod(r, activeRecPeriod));
+
+      const labelMap = {
+        "1d": "Período de 1 dia (hoje)",
+        "15d": "Período de 15 dias",
+        "30d": "Período de 30 dias",
+        "1a": "Período de 1 ano"
+      };
+
+      recPeriodCount.textContent = String(periodRecords.length);
+      recPeriodLabel.textContent = labelMap[activeRecPeriod] || "";
+      recOverviewText.textContent = `${c1d} / ${c15d} / ${c30d} / ${c1a}`;
+      recTotalAllCount.textContent = String(records.length);
+
+      if (periodRecords.length === 0) {
+        recBreakdownList.innerHTML = '<div class="empty-state" style="padding:10px 6px;">Nenhum recrutamento (REC) registrado neste período.</div>';
+        return;
+      }
+
+      const byRecruiter = {};
+      periodRecords.forEach((rec) => {
+        const qra = (rec.qraRecrutador && String(rec.qraRecrutador).trim()) || "Sem QRA informado";
+        byRecruiter[qra] = (byRecruiter[qra] || 0) + 1;
+      });
+
+      const sortedEntries = Object.entries(byRecruiter).sort((a, b) => b[1] - a[1]);
+      recBreakdownList.innerHTML = sortedEntries
+        .map(
+          ([qra, qtd]) => `
+            <div class="rec-breakdown-item">
+              <span>Recrutador / QRA: <strong>${escapeHtml(qra)}</strong></span>
+              <strong>${qtd} ${qtd === 1 ? "REC" : "RECs"}</strong>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    document.querySelectorAll(".period-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".period-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeRecPeriod = tab.getAttribute("data-period") || "1d";
+        renderRecBalance();
+      });
+    });
+
+    shareLinkBtn.addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share && url.startsWith("http")) {
+          await navigator.share({
+            title: document.title,
+            url: url
+          });
+          showToast("Link compartilhado.");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Link copiado para a área de transferência.");
+      } catch (err) {
+        prompt("Copie o link abaixo:", url);
+      }
+    });
+
+    toggleViewBtn.addEventListener("click", () => {
+      const showingView = viewSection.classList.contains("visible");
+      if (showingView) {
+        viewSection.classList.remove("visible");
+        formSection.style.display = "block";
+        toggleViewBtn.textContent = "Ver cadastros";
+      } else {
+        formSection.style.display = "none";
+        viewSection.classList.add("visible");
+        toggleViewBtn.textContent = "Voltar ao cadastro";
+        if (!isUnlocked) {
+          authBox.style.display = "block";
+          recordsArea.style.display = "none";
+          senhaInput.value = "";
+          senhaError.classList.remove("show");
+          senhaInput.focus();
+        } else {
+          renderRecBalance();
+          renderRecords();
+        }
+      }
+    });
+
+    document.querySelectorAll('input[name="casado"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const isMarried = radio.value === "Sim" && radio.checked;
+        spouseBox.classList.toggle("active", isMarried);
+        if (!isMarried) mulherOrgSelect.value = "";
+      });
+    });
+
+    document.querySelectorAll('input[name="sabeCodigoK"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const knowsK = radio.value === "Sim" && radio.checked;
+        codigoKBox.classList.toggle("active", knowsK);
+        if (!knowsK) {
+          qualCodigoKInput.value = "";
+          descumprimentoKInput.value = "";
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="sabeBrp"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const knowsBrp = radio.value === "Sim" && radio.checked;
+        brpBox.classList.toggle("active", knowsBrp);
+        if (!knowsBrp) {
+          qualBrpInput.value = "";
+          quebraRegraBrpInput.value = "";
+        }
+      });
+    });
+
+    function resetAudioPreview() {
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+      currentAudioBlob = null;
+      audioChunks = [];
+      previewAudio.removeAttribute("src");
+      previewAudio.classList.remove("visible");
+      clearAudioBtn.style.display = "none";
+      recStatus.classList.remove("recording");
+      recStatus.textContent = "Nenhum áudio gravado.";
+    }
+
+    recordBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Seu navegador não suporta gravação de áudio.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((track) => track.stop());
+          const mimeType = mediaRecorder.mimeType || "audio/webm";
+          currentAudioBlob = new Blob(audioChunks, { type: mimeType });
+          if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+          currentPreviewUrl = URL.createObjectURL(currentAudioBlob);
+          previewAudio.src = currentPreviewUrl;
+          previewAudio.classList.add("visible");
+          clearAudioBtn.style.display = "inline-flex";
+          recStatus.classList.remove("recording");
+          recStatus.textContent = "Áudio gravado. Você pode ouvir abaixo antes de salvar.";
+          recordBtn.disabled = false;
+          stopBtn.disabled = true;
+        };
+
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        stopBtn.disabled = false;
+        recStatus.classList.add("recording");
+        recStatus.textContent = "Gravando voz... fale agora.";
+      } catch (err) {
+        showToast("Permissão de microfone negada ou indisponível.");
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+    });
+
+    clearAudioBtn.addEventListener("click", () => {
+      resetAudioPreview();
+      showToast("Áudio descartado.");
+    });
+
+    function clearForm() {
+      cadastroForm.reset();
+      spouseBox.classList.remove("active");
+      codigoKBox.classList.remove("active");
+      brpBox.classList.remove("active");
+      resetAudioPreview();
+    }
+
+    resetFormBtn.addEventListener("click", clearForm);
+
+    cadastroForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nome = nomeInput.value.trim();
+      if (!nome) {
+        showToast("Preencha o nome ou identificação do recruta.");
+        return;
+      }
+
+      const qraRecrutador = qraRecrutadorInput.value.trim();
+      const idade = idadeInput.value.trim() ? idadeInput.value.trim() : "Não informada";
+
+      const orgParticipou = Array.from(
+        document.querySelectorAll('input[name="orgParticipou"]:checked')
+      ).map((el) => el.value);
+
+      const mafias = Array.from(
+        document.querySelectorAll('input[name="mafias"]:checked')
+      ).map((el) => el.value);
+
+      const casadoEl = document.querySelector('input[name="casado"]:checked');
+      const casado = casadoEl ? casadoEl.value : "Não";
+      const mulherOrg = casado === "Sim" ? (mulherOrgSelect.value || "Não informado") : null;
+
+      const legalidadeEl = document.querySelector('input[name="legalidade"]:checked');
+      const legalidade = legalidadeEl ? legalidadeEl.value : "Legal";
+      const legalidadeDetalhes = legalidadeDetalhesInput.value.trim();
+
+      const sabeCodigoKEl = document.querySelector('input[name="sabeCodigoK"]:checked');
+      const sabeCodigoK = sabeCodigoKEl ? sabeCodigoKEl.value : "Não";
+      const qualCodigoK = sabeCodigoK === "Sim" ? qualCodigoKInput.value.trim() : "";
+      const descumprimentoK = sabeCodigoK === "Sim" ? descumprimentoKInput.value.trim() : "";
+
+      const sabeBrpEl = document.querySelector('input[name="sabeBrp"]:checked');
+      const sabeBrp = sabeBrpEl ? sabeBrpEl.value : "Não";
+      const qualBrp = sabeBrp === "Sim" ? qualBrpInput.value.trim() : "";
+      const quebraRegraBrp = sabeBrp === "Sim" ? quebraRegraBrpInput.value.trim() : "";
+
+      const planosIb = planosIbInput.value.trim();
+
+      let audioId = null;
+      if (currentAudioBlob) {
+        audioId = "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        try {
+          await saveAudioToDB(audioId, currentAudioBlob);
+        } catch (err) {
+          showToast("Não foi possível salvar o áudio no armazenamento local.");
+          audioId = null;
+        }
+      }
+
+      const now = new Date();
+      const isoDate = getLocalIsoDate(now);
+      const formattedDateTime = now.toLocaleString("pt-BR");
+
+      const newRecord = {
+        id: "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        date: isoDate,
+        createdAt: formattedDateTime,
+        nome,
+        qraRecrutador,
+        idade,
+        orgParticipou,
+        mafias,
+        casado,
+        mulherOrg,
+        legalidade,
+        legalidadeDetalhes,
+        sabeCodigoK,
+        qualCodigoK,
+        descumprimentoK,
+        sabeBrp,
+        qualBrp,
+        quebraRegraBrp,
+        planosIb,
+        audioId
+      };
+
+      records.unshift(newRecord);
+      persistRecords();
+      clearForm();
+      showToast("REC salvo com sucesso!");
+      if (isUnlocked) {
+        renderRecBalance();
+        renderRecords();
+      }
+    });
+
+    function tentarDesbloquear() {
+      if (senhaInput.value.trim() === SENHA_CORRETA) {
+        isUnlocked = true;
+        senhaError.classList.remove("show");
+        authBox.style.display = "none";
+        recordsArea.style.display = "block";
+        renderRecBalance();
+        renderRecords();
+      } else {
+        senhaError.classList.add("show");
+      }
+    }
+
+    unlockBtn.addEventListener("click", tentarDesbloquear);
+    senhaInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        tentarDesbloquear();
+      }
+    });
+
+    lockBtn.addEventListener("click", () => {
+      isUnlocked = false;
+      recordsArea.style.display = "none";
+      authBox.style.display = "block";
+      senhaInput.value = "";
+      showToast("Área de RECs bloqueada.");
+    });
+
+    searchInput.addEventListener("input", renderRecords);
+    dateFilterInput.addEventListener("change", renderRecords);
+    clearFilterBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      dateFilterInput.value = "";
+      renderRecords();
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function renderRecords() {
+      if (!isUnlocked) return;
+
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedDate = dateFilterInput.value;
+
+      const filtered = records.filter((item) => {
+        if (selectedDate && item.date !== selectedDate) return false;
+        if (!query) return true;
+        const haystack = [
+          item.nome,
+          item.qraRecrutador || "",
+          item.idade || "",
+          ...(item.orgParticipou || []),
+          ...(item.mafias || []),
+          item.casado,
+          item.mulherOrg || "",
+          item.legalidade || "",
+          item.legalidadeDetalhes || "",
+          item.sabeCodigoK || "",
+          item.qualCodigoK || "",
+          item.descumprimentoK || "",
+          item.sabeBrp || "",
+          item.qualBrp || "",
+          item.quebraRegraBrp || "",
+          item.planosIb || ""
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        recordsList.innerHTML = '<div class="empty-state">Nenhum REC encontrado para o filtro atual.</div>';
+        return;
+      }
+
+      recordsList.innerHTML = filtered
+        .map((item) => {
+          const qraText = item.qraRecrutador && String(item.qraRecrutador).trim()
+            ? item.qraRecrutador.trim()
+            : "Não informado";
+          const idadeText = item.idade && item.idade !== "Não informada"
+            ? `${item.idade} anos`
+            : "Não informada";
+          const orgText = item.orgParticipou && item.orgParticipou.length
+            ? item.orgParticipou.join(", ")
+            : "Nenhuma";
+          const mafiasText = item.mafias && item.mafias.length
+            ? item.mafias.join(", ")
+            : "Nenhuma";
+          const casadoText = item.casado === "Sim"
+            ? `Sim — Mulher: ${item.mulherOrg || "Não informado"}`
+            : "Não";
+
+          const legalidadeText = item.legalidadeDetalhes
+            ? `${item.legalidade || "Legal"} (${item.legalidadeDetalhes})`
+            : (item.legalidade || "Legal");
+
+          const codigoKText = item.sabeCodigoK === "Sim"
+            ? `Sim — Código K: ${item.qualCodigoK || "Não informado"} | Descumprimento/Regra: ${item.descumprimentoK || "Não informado"}`
+            : "Não";
+
+          const brpText = item.sabeBrp === "Sim"
+            ? `Sim — Código BRP: ${item.qualBrp || "Não informado"} | Quebra de regra: ${item.quebraRegraBrp || "Não informado"}`
+            : "Não";
+
+          const planosText = item.planosIb ? item.planosIb : "Não informado";
+
+          return `
+            <article class="record-card" data-id="${escapeHtml(item.id)}">
+              <div class="record-header">
+                <div>
+                  <div class="record-name">${escapeHtml(item.nome)}</div>
+                  <div class="record-meta">${escapeHtml(item.createdAt || "")}</div>
+                </div>
+                <button type="button" class="btn-danger" data-delete-id="${escapeHtml(item.id)}" data-audio-id="${escapeHtml(item.audioId || "")}">Excluir</button>
+              </div>
+              <div class="record-line"><span class="label-muted">QRA / Quem recrutou:</span> ${escapeHtml(qraText)}</div>
+              <div class="record-line"><span class="label-muted">Idade:</span> ${escapeHtml(idadeText)}</div>
+              <div class="record-line"><span class="label-muted">Organizações que já participou:</span> ${escapeHtml(orgText)}</div>
+              <div class="record-line"><span class="label-muted">Máfias:</span> ${escapeHtml(mafiasText)}</div>
+              <div class="record-line"><span class="label-muted">Casado:</span> ${escapeHtml(casadoText)}</div>
+              <div class="record-line"><span class="label-muted">Legalidade:</span> ${escapeHtml(legalidadeText)}</div>
+              <div class="record-line"><span class="label-muted">Código K:</span> ${escapeHtml(codigoKText)}</div>
+              <div class="record-line"><span class="label-muted">Código da BRP:</span> ${escapeHtml(brpText)}</div>
+              <div class="record-line"><span class="label-muted">Planos / Motivo de procurar o IB:</span> ${escapeHtml(planosText)}</div>
+              ${
+                item.audioId
+                  ? `<audio controls preload="none" data-load-audio="${escapeHtml(item.audioId)}" style="display:block; margin-top:8px; width:100%;"></audio>`
+                  : `<div class="record-line"><span class="label-muted">Áudio:</span> Sem gravação</div>`
+              }
+            </article>
+          `;
+        })
+        .join("");
+
+      const audioEls = recordsList.querySelectorAll("audio[data-load-audio]");
+      for (const audioEl of audioEls) {
+        const audioId = audioEl.getAttribute("data-load-audio");
+        const blob = await getAudioFromDB(audioId);
+        if (blob) {
+          audioEl.src = URL.createObjectURL(blob);
+        }
+      }
+
+      recordsList.querySelectorAll("button[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const recId = btn.getAttribute("data-delete-id");
+          const audioId = btn.getAttribute("data-audio-id");
+          records = records.filter((r) => r.id !== recId);
+          persistRecords();
+          if (audioId) {
+            try {
+              await deleteAudioFromDB(audioId);
+            } catch (e) {}
+          }
+          showToast("REC removido.");
+          renderRecBalance();
+          renderRecords();
+        });
+      });
+    }
+
+    loadRecords();
+  </script>
+</body>
+</html>
